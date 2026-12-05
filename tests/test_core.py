@@ -85,3 +85,14 @@ def test_lint_ams010_flags_mismatched_tool_and_allows_matching_tool():
     py_src = "# T\n```\npytest\n```\n"
     assert "AMS010" not in {f.code for f in lint(py_src, project_files={"pyproject.toml"})}
     assert "AMS010" in {f.code for f in lint(py_src, project_files={"go.mod"})}
+def test_lint_warns_on_duplicate_heading_case_insensitive():
+    src = "# Repo\n\n## Commands\n\n```bash\npytest\n```\n\n## commands\n\nMore.\n"
+    dup = [f for f in lint(src) if f.code == "AMS009"]
+    assert len(dup) == 1
+    assert dup[0].severity == "warning"
+    assert dup[0].line == 9
+
+
+def test_lint_ignores_duplicate_heading_inside_code_fence():
+    src = "# Repo\n\n## Commands\n\n```markdown\n## Commands\n```\n"
+    assert not [f for f in lint(src) if f.code == "AMS009"]

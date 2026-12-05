@@ -166,11 +166,19 @@ def lint(source: str, max_chars: int = 12000, project_files: set[str] | None = N
     if not COMMAND_HINT.search(source) and "```" not in source:
         findings.append(Finding("AMS005", "warning", 1, "no build/test/lint commands found; agents need the exact commands to verify their work"))
     seen: dict[str, int] = {}
+    headings: dict[str, int] = {}
     in_fence = False
     for n, ln in enumerate(lines, 1):
         if ln.strip().startswith("```"):
             in_fence = not in_fence
         if not in_fence:
+            heading = re.match(r"^#{1,6}\s+(.+?)\s*#*\s*$", ln.strip())
+            if heading:
+                key = heading.group(1).strip().lower()
+                if key in headings:
+                    findings.append(Finding("AMS009", "warning", n, f"duplicate heading '{heading.group(1).strip()}' (first at line {headings[key]})"))
+                else:
+                    headings[key] = n
             for pattern, msg in VAGUE:
                 if re.search(pattern, ln, re.IGNORECASE):
                     findings.append(Finding("AMS006", "warning", n, msg))
