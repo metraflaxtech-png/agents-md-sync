@@ -61,7 +61,8 @@ def main(argv: list[str] | None = None) -> int:
             src = root / args.source
             if not src.is_file():
                 raise SourceError(f"source file not found: {args.source}")
-            findings = lint(src.read_text(encoding="utf-8"))
+            project_files = {p.name for p in root.iterdir()}
+            findings = lint(src.read_text(encoding="utf-8"), project_files=project_files)
             for f in findings:
                 print(f"{args.source}:{f.line}: {f.severity} {f.code} {f.message}")
             errors = [f for f in findings if f.severity == "error"]
