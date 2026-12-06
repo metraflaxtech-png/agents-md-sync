@@ -77,7 +77,7 @@ Default targets are the first four. Choose with `--targets agents,claude`.
 | --- | --- |
 | `init` | Creates `.agents/instructions.md` from an existing `AGENTS.md`, `CLAUDE.md`, or Copilot file (never one it generated), else a template |
 | `sync` | Writes every target; prints `created`, `updated`, or `unchanged`; safe to re-run |
-| `check` | Exit 1 if any target is missing or differs from what `sync` would write |
+| `check` | Exit 1 if any target is missing or differs from what `sync` would write. `--diff` prints a unified diff of each stale file to stderr |
 | `lint` | Flags problems in the source. `--strict` fails on warnings too |
 
 ### Lint rules
@@ -135,7 +135,7 @@ CI runs on Python 3.10–3.13 and dogfoods this repo's own instruction files. Se
 
 Thanks to everyone who has contributed:
 
-- [@s1reyash](https://github.com/s1reyash) — AMS010 lint rule for unused project tool commands
+- [@s1reyash](https://github.com/s1reyash) — AMS010 lint rule for unused project tool commands, and `check --diff`
 - [@haseemajaz](https://github.com/haseemajaz) — AMS009 lint rule for duplicate headings
 
 ## License
