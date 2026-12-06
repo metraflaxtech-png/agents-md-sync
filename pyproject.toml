@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agents-md-sync"
-version = "0.1.0"
+version = "0.2.0"
 description = "Keep AGENTS.md, CLAUDE.md, Cursor rules and GitHub Copilot instructions in sync from one source file, with a linter and a CI check. Zero dependencies."
 readme = "README.md"
 license = "MIT"

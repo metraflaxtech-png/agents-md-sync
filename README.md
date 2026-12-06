@@ -131,6 +131,13 @@ python3 -m pytest
 
 CI runs on Python 3.10–3.13 and dogfoods this repo's own instruction files. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](https://github.com/metraflaxtech-png/agents-md-sync/labels/good%20first%20issue). Questions or ideas? Open a [discussion](https://github.com/metraflaxtech-png/agents-md-sync/discussions). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
+## Contributors
+
+Thanks to everyone who has contributed:
+
+- [@s1reyash](https://github.com/s1reyash) — AMS010 lint rule for unused project tool commands
+- [@haseemajaz](https://github.com/haseemajaz) — AMS009 lint rule for duplicate headings
+
 ## License
 
 [MIT](LICENSE) © 2026 Sangram More
