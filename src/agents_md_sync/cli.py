@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import difflib
 import sys
 from pathlib import Path
 
 from . import __version__
-from .core import DEFAULT_SOURCE, DEFAULT_TARGETS, TARGETS, SourceError, check, init, lint, sync
+from .core import DEFAULT_SOURCE, DEFAULT_TARGETS, TARGETS, SourceError, check, init, lint, plan, sync
 
 
 def _targets(value: str) -> list[str]:
@@ -31,6 +32,8 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--source", default=DEFAULT_SOURCE, help=f"Source file (default: {DEFAULT_SOURCE})")
         if name in ("sync", "check"):
             p.add_argument("--targets", type=_targets, default=DEFAULT_TARGETS, help=f"Comma list from: {', '.join(TARGETS)} (default: {','.join(DEFAULT_TARGETS)})")
+        if name == "check":
+            p.add_argument("--diff", action="store_true", help="Print unified diff for stale files to stderr")
         if name == "lint":
             p.add_argument("--strict", action="store_true", help="Treat warnings as errors")
     return parser
@@ -50,8 +53,26 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "check":
             problems = check(root, args.source, args.targets)
+            diffs = (
+                {
+                    target.path: "".join(
+                        difflib.unified_diff(
+                            current.splitlines(keepends=True),
+                            expected.splitlines(keepends=True),
+                            fromfile=f"{target.path} (current)",
+                            tofile=f"{target.path} (expected)",
+                        )
+                    )
+                    for target, expected, current in plan(root, args.source, args.targets)
+                    if current is not None and current != expected
+                }
+                if args.diff
+                else {}
+            )
             for target, status in problems:
                 print(f"{status:>9}  {target.path}", file=sys.stderr)
+                if args.diff and target.path in diffs:
+                    sys.stderr.write(diffs[target.path])
             if problems:
                 print("out of sync: run `agents-md-sync sync` and commit the result", file=sys.stderr)
                 return 1

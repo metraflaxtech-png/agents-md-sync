@@ -38,6 +38,19 @@ def test_check_detects_missing_stale_and_in_sync(tmp_path, capsys):
     assert "stale  AGENTS.md" in capsys.readouterr().err.replace("  ", "  ")
 
 
+def test_check_diff_prints_unified_diff_to_stderr(tmp_path, capsys):
+    root = project(tmp_path)
+    run(root, "sync")
+    capsys.readouterr()
+    (root / "AGENTS.md").write_text("hand edited line\n", encoding="utf-8")
+    assert run(root, "check", "--diff") == 1
+    err = capsys.readouterr().err
+    assert "stale  AGENTS.md" in err
+    assert "--- AGENTS.md (current)" in err
+    assert "+++ AGENTS.md (expected)" in err
+    assert "-hand edited line" in err
+
+
 def test_targets_flag_and_gemini(tmp_path):
     root = project(tmp_path)
     assert run(root, "sync", "--targets", "gemini") == 0
