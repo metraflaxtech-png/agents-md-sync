@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .core import DEFAULT_SOURCE, DEFAULT_TARGETS, TARGETS, SourceError, check, init, lint, plan, sync
+from .core import DEFAULT_SOURCE, DEFAULT_TARGETS, TARGETS, SourceError, check, init, lint, load_sync_config, plan, sync
 
 
 def _targets(value: str) -> list[str]:
@@ -29,9 +29,9 @@ def build_parser() -> argparse.ArgumentParser:
                            ("lint", "Lint the source for vague, empty, or oversized instructions")]:
         p = sub.add_parser(name, help=helptext)
         p.add_argument("--root", default=".", help="Project root (default: current directory)")
-        p.add_argument("--source", default=DEFAULT_SOURCE, help=f"Source file (default: {DEFAULT_SOURCE})")
+        p.add_argument("--source", default=None, help=f"Source file (default: {DEFAULT_SOURCE}, or .agents/sync.json)")
         if name in ("sync", "check"):
-            p.add_argument("--targets", type=_targets, default=DEFAULT_TARGETS, help=f"Comma list from: {', '.join(TARGETS)} (default: {','.join(DEFAULT_TARGETS)})")
+            p.add_argument("--targets", type=_targets, default=None, help=f"Comma list from: {', '.join(TARGETS)} (default: {','.join(DEFAULT_TARGETS)}, or .agents/sync.json)")
         if name == "check":
             p.add_argument("--diff", action="store_true", help="Print unified diff for stale files to stderr")
         if name == "lint":
@@ -43,16 +43,19 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     root = Path(args.root).resolve()
     try:
+        config = load_sync_config(root)
+        source = args.source or config.get("source") or DEFAULT_SOURCE
+        targets = getattr(args, "targets", None) or config.get("targets") or DEFAULT_TARGETS
         if args.command == "init":
-            origin = init(root, args.source)
-            print(f"created {args.source} (from {origin}). Edit it, then run: agents-md-sync sync")
+            origin = init(root, source)
+            print(f"created {source} (from {origin}). Edit it, then run: agents-md-sync sync")
             return 0
         if args.command == "sync":
-            for target, status in sync(root, args.source, args.targets):
+            for target, status in sync(root, source, targets):
                 print(f"{status:>9}  {target.path}")
             return 0
         if args.command == "check":
-            problems = check(root, args.source, args.targets)
+            problems = check(root, source, targets)
             diffs = (
                 {
                     target.path: "".join(
@@ -63,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
                             tofile=f"{target.path} (expected)",
                         )
                     )
-                    for target, expected, current in plan(root, args.source, args.targets)
+                    for target, expected, current in plan(root, source, targets)
                     if current is not None and current != expected
                 }
                 if args.diff
@@ -79,13 +82,13 @@ def main(argv: list[str] | None = None) -> int:
             print("in sync")
             return 0
         if args.command == "lint":
-            src = root / args.source
+            src = root / source
             if not src.is_file():
-                raise SourceError(f"source file not found: {args.source}")
+                raise SourceError(f"source file not found: {source}")
             project_files = {p.name for p in root.iterdir()}
             findings = lint(src.read_text(encoding="utf-8"), project_files=project_files)
             for f in findings:
-                print(f"{args.source}:{f.line}: {f.severity} {f.code} {f.message}")
+                print(f"{source}:{f.line}: {f.severity} {f.code} {f.message}")
             errors = [f for f in findings if f.severity == "error"]
             failing = findings if args.strict else errors
             print(f"{len(errors)} error(s), {len(findings) - len(errors)} warning(s)")

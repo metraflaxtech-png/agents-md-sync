@@ -94,3 +94,26 @@ def test_lint_exit_codes(tmp_path):
     (root / ".agents/instructions.md").write_text("write clean code\n")
     assert run(root, "lint") == 0          # warnings only
     assert run(root, "lint", "--strict") == 1
+
+
+def test_sync_json_config_sets_defaults(tmp_path, capsys):
+    root = project(tmp_path)
+    (root / ".agents/sync.json").write_text('{"targets": ["gemini"], "source": ".agents/instructions.md"}\n')
+    assert run(root, "sync") == 0
+    assert (root / "GEMINI.md").is_file()
+    assert not (root / "AGENTS.md").exists()
+
+
+def test_cli_flags_override_sync_json_config(tmp_path):
+    root = project(tmp_path)
+    (root / ".agents/sync.json").write_text('{"targets": ["gemini"]}\n')
+    assert run(root, "sync", "--targets", "agents") == 0
+    assert (root / "AGENTS.md").is_file()
+    assert not (root / "GEMINI.md").exists()
+
+
+def test_unknown_target_in_sync_json_is_exit_2(tmp_path, capsys):
+    root = project(tmp_path)
+    (root / ".agents/sync.json").write_text('{"targets": ["nope"]}\n')
+    assert run(root, "sync") == 2
+    assert "unknown target" in capsys.readouterr().err
