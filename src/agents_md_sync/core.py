@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -28,6 +29,39 @@ TARGETS: dict[str, Target] = {
     ]
 }
 DEFAULT_TARGETS = ["agents", "claude", "cursor", "copilot"]
+
+
+def load_sync_config(root: Path) -> dict[str, str | list[str]]:
+    """Read optional ``.agents/sync.json`` with ``targets`` and/or ``source``."""
+    path = root / ".agents" / "sync.json"
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise SourceError(f"invalid .agents/sync.json: {exc}") from exc
+    if not isinstance(data, dict):
+        raise SourceError(".agents/sync.json must be a JSON object")
+    result: dict[str, str | list[str]] = {}
+    if "source" in data:
+        source = data["source"]
+        if not isinstance(source, str) or not source.strip():
+            raise SourceError(".agents/sync.json 'source' must be a non-empty string")
+        result["source"] = source.strip()
+    if "targets" in data:
+        raw = data["targets"]
+        if not isinstance(raw, list) or not raw or not all(isinstance(item, str) and item.strip() for item in raw):
+            raise SourceError(".agents/sync.json 'targets' must be a non-empty array of strings")
+        keys = [item.strip().lower() for item in raw]
+        unknown = [key for key in keys if key not in TARGETS]
+        if unknown:
+            raise SourceError(
+                f"unknown target(s) in .agents/sync.json: {', '.join(unknown)} (known: {', '.join(TARGETS)})"
+            )
+        result["targets"] = keys
+    return result
+
+
 
 _OPEN = re.compile(r"^\s*<!--\s*(only|except)\s*:\s*([a-z, ]+?)\s*-->\s*$", re.IGNORECASE)
 _CLOSE = re.compile(r"^\s*<!--\s*end\s*-->\s*$", re.IGNORECASE)

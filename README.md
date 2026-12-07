@@ -71,6 +71,18 @@ Run `pytest` before finishing.
 
 Default targets are the first four. Choose with `--targets agents,claude`.
 
+To skip repeating flags, add `.agents/sync.json`:
+
+```json
+{
+  "source": ".agents/instructions.md",
+  "targets": ["agents", "claude"]
+}
+```
+
+CLI flags override the file. Unknown target names in the file are an error.
+
+
 ## Commands
 
 | Command | What it does |
