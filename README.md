@@ -122,7 +122,7 @@ CLI flags override the file. Unknown target names in the file are an error.
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/metraflaxtech-png/agents-md-sync
-    rev: v0.3.0
+    rev: v0.4.0
     hooks:
       - id: agents-md-sync-check
       - id: agents-md-sync-lint
