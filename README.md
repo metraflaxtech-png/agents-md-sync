@@ -109,9 +109,23 @@ CLI flags override the file. Unknown target names in the file are an error.
 
 ## Use it in CI
 
+**GitHub Actions**
+
 ```yaml
 - run: pipx install git+https://github.com/metraflaxtech-png/agents-md-sync.git
 - run: agents-md-sync lint --strict && agents-md-sync check
+```
+
+**pre-commit**: fail the commit when the generated files drift, and lint the source file when it changes.
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/metraflaxtech-png/agents-md-sync
+    rev: v0.3.0
+    hooks:
+      - id: agents-md-sync-check
+      - id: agents-md-sync-lint
 ```
 
 ## FAQ

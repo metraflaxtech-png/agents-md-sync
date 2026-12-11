@@ -1,0 +1,13 @@
+- id: agents-md-sync-check
+  name: agents-md-sync check
+  description: Fail if AGENTS.md, CLAUDE.md, Cursor rules or Copilot instructions drift from .agents/instructions.md
+  entry: agents-md-sync check
+  language: python
+  pass_filenames: false
+  always_run: true
+- id: agents-md-sync-lint
+  name: agents-md-sync lint
+  entry: agents-md-sync lint
+  language: python
+  pass_filenames: false
+  files: ^\.agents/instructions\.md$
