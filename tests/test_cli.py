@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 from agents_md_sync.cli import main
@@ -49,6 +50,40 @@ def test_check_diff_prints_unified_diff_to_stderr(tmp_path, capsys):
     assert "--- AGENTS.md (current)" in err
     assert "+++ AGENTS.md (expected)" in err
     assert "-hand edited line" in err
+
+
+def test_check_json_reports_each_target(tmp_path, capsys):
+    root = project(tmp_path)
+    assert run(root, "sync", "--targets", "agents,claude,gemini") == 0
+    capsys.readouterr()
+
+    assert run(root, "check", "--targets", "agents,claude,gemini", "--json") == 0
+    captured = capsys.readouterr()
+    assert json.loads(captured.out) == [
+        {"path": "AGENTS.md", "status": "ok"},
+        {"path": "CLAUDE.md", "status": "ok"},
+        {"path": "GEMINI.md", "status": "ok"},
+    ]
+    assert captured.err == "in sync\n"
+
+    (root / "CLAUDE.md").write_text("hand edited\n", encoding="utf-8")
+    (root / "GEMINI.md").unlink()
+    assert run(root, "check", "--targets", "agents,claude,gemini", "--json", "--diff") == 1
+    captured = capsys.readouterr()
+    assert json.loads(captured.out) == [
+        {"path": "AGENTS.md", "status": "ok"},
+        {"path": "CLAUDE.md", "status": "stale"},
+        {"path": "GEMINI.md", "status": "missing"},
+    ]
+    assert "--- CLAUDE.md (current)" in captured.err
+    assert "missing  GEMINI.md" in captured.err
+
+
+def test_check_json_preserves_source_error(tmp_path, capsys):
+    assert run(tmp_path, "check", "--json") == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "source file not found" in captured.err
 
 
 def test_targets_flag_and_gemini(tmp_path):

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import json
 import sys
 from pathlib import Path
 
@@ -34,6 +35,7 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--targets", type=_targets, default=None, help=f"Comma list from: {', '.join(TARGETS)} (default: {','.join(DEFAULT_TARGETS)}, or .agents/sync.json)")
         if name == "check":
             p.add_argument("--diff", action="store_true", help="Print unified diff for stale files to stderr")
+            p.add_argument("--json", action="store_true", help="Print target paths and statuses as JSON to stdout")
         if name == "lint":
             p.add_argument("--strict", action="store_true", help="Treat warnings as errors")
     return parser
@@ -72,6 +74,10 @@ def main(argv: list[str] | None = None) -> int:
                 if args.diff
                 else {}
             )
+            if args.json:
+                statuses = {target.path: status for target, status in problems}
+                paths = [TARGETS[key].path for key in targets]
+                print(json.dumps([{"path": path, "status": statuses.get(path, "ok")} for path in paths]))
             for target, status in problems:
                 print(f"{status:>9}  {target.path}", file=sys.stderr)
                 if args.diff and target.path in diffs:
@@ -79,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
             if problems:
                 print("out of sync: run `agents-md-sync sync` and commit the result", file=sys.stderr)
                 return 1
-            print("in sync")
+            print("in sync", file=sys.stderr if args.json else sys.stdout)
             return 0
         if args.command == "lint":
             src = root / source

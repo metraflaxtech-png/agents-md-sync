@@ -89,7 +89,7 @@ CLI flags override the file. Unknown target names in the file are an error.
 | --- | --- |
 | `init` | Creates `.agents/instructions.md` from an existing `AGENTS.md`, `CLAUDE.md`, or Copilot file (never one it generated), else a template |
 | `sync` | Writes every target; prints `created`, `updated`, or `unchanged`; safe to re-run |
-| `check` | Exit 1 if any target is missing or differs from what `sync` would write. `--diff` prints a unified diff of each stale file to stderr |
+| `check` | Exit 1 if any target is missing or differs from what `sync` would write. `--json` prints a JSON array of target paths and statuses (`ok`, `missing`, `stale`) to stdout, with human messages on stderr. `--diff` prints a unified diff of each stale file to stderr |
 | `lint` | Flags problems in the source. `--strict` fails on warnings too |
 
 ### Lint rules
