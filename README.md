@@ -58,6 +58,7 @@ Run `pytest` before finishing.
 ```
 
 `only: a, b` includes the block for just those targets. `except: a, b` includes it for all the others.
+Use `only: cline` for Cline-specific instructions or `except: cline` to omit a block from those rules.
 
 ## Targets
 
@@ -68,6 +69,7 @@ Run `pytest` before finishing.
 | `cursor` | `.cursor/rules/project.mdc` | Cursor (written with `alwaysApply: true`) |
 | `copilot` | `.github/copilot-instructions.md` | GitHub Copilot custom instructions |
 | `gemini` | `GEMINI.md` | Gemini CLI (opt-in with `--targets`) |
+| `cline` | `.clinerules/project.md` | [Cline rules](https://docs.cline.bot/customization/cline-rules) (opt-in with `--targets`) |
 
 Default targets are the first four. Choose with `--targets agents,claude`.
 

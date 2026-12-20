@@ -26,6 +26,7 @@ TARGETS: dict[str, Target] = {
         Target("cursor", ".cursor/rules/project.mdc", "Cursor project rule"),
         Target("copilot", ".github/copilot-instructions.md", "GitHub Copilot custom instructions"),
         Target("gemini", "GEMINI.md", "GEMINI.md (Gemini CLI)"),
+        Target("cline", ".clinerules/project.md", "Cline rules"),
     ]
 }
 DEFAULT_TARGETS = ["agents", "claude", "cursor", "copilot"]
